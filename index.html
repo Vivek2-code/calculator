@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-blue-900 to-purple-900 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-gray-800 rounded-2xl shadow-2xl p-6 w-full max-w-sm">
+        <!-- Display -->
+        <div class="bg-gray-900 rounded-lg p-4 mb-4">
+            <div id="display"
+                class="text-white text-right text-3xl font-mono min-h-[3rem] flex items-center justify-end overflow-hidden">
+                0</div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="grid grid-cols-4 gap-3">
+            <!-- Row 1 -->
+            <button onclick="clearAll()"
+                class="bg-red-500 hover:bg-red-600 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">C</button>
+            <button onclick="clearEntry()"
+                class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">CE</button>
+            <button onclick="deleteLast()"
+                class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">⌫</button>
+            <button onclick="inputOperator('/')"
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">÷</button>
+
+            <!-- Row 2 -->
+            <button onclick="inputNumber('7')"
+                class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">7</button>
+            <button onclick="inputNumber('8')"
+                class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">8</button>
+            <button onclick="inputNumber('9')"
+                class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">9</button>
+            <button onclick="inputOperator('*')"
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">×</button>
+
+            <!-- Row 3 -->
+            <button onclick="inputNumber('4')"
+                class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">4</button>
+            <button onclick="inputNumber('5')"
+                class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">5</button>
+            <button onclick="inputNumber('6')"
+                class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">6</button>
+            <button onclick="inputOperator('-')"
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">−</button>
+
+            <!-- Row 4 -->
+            <button onclick="inputNumber('1')"
+                class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">1</button>
+            <button onclick="inputNumber('2')"
+                class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">2</button>
+            <button onclick="inputNumber('3')"
+                class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">3</button>
+            <button onclick="inputOperator('+')"
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">+</button>
+
+            <!-- Row 5 -->
+            <button onclick="inputNumber('0')"
+                class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg col-span-2">0</button>
+            <button onclick="inputDecimal()"
+                class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">.</button>
+            <button onclick="calculate()"
+                class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-4 rounded-lg transition-colors duration-200 text-lg">=</button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let currentInput = '0';
+        let operator = null;
+        let previousInput = null;
+        let waitingForOperand = false;
+
+        function updateDisplay() {
+            display.textContent = currentInput;
+        }
+
+        function inputNumber(num) {
+            if (waitingForOperand) {
+                currentInput = num;
+                waitingForOperand = false;
+            } else {
+                currentInput = currentInput === '0' ? num : currentInput + num;
+            }
+            updateDisplay();
+        }
+
+        function inputDecimal() {
+            if (waitingForOperand) {
+                currentInput = '0.';
+                waitingForOperand = false;
+            } else if (currentInput.indexOf('.') === -1) {
+                currentInput += '.';
+            }
+            updateDisplay();
+        }
+
+        function inputOperator(nextOperator) {
+            const inputValue = parseFloat(currentInput);
+
+            if (previousInput === null) {
+                previousInput = inputValue;
+            } else if (operator) {
+                const currentValue = previousInput || 0;
+                const newValue = performCalculation(currentValue, inputValue, operator);
+
+                currentInput = String(newValue);
+                previousInput = newValue;
+                updateDisplay();
+            }
+
+            waitingForOperand = true;
+            operator = nextOperator;
+        }
+
+        function calculate() {
+            const inputValue = parseFloat(currentInput);
+
+            if (previousInput !== null && operator) {
+                const newValue = performCalculation(previousInput, inputValue, operator);
+                currentInput = String(newValue);
+                previousInput = null;
+                operator = null;
+                waitingForOperand = true;
+                updateDisplay();
+            }
+        }
+
+        function performCalculation(firstOperand, secondOperand, operator) {
+            switch (operator) {
+                case '+':
+                    return firstOperand + secondOperand;
+                case '-':
+                    return firstOperand - secondOperand;
+                case '*':
+                    return firstOperand * secondOperand;
+                case '/':
+                    return secondOperand !== 0 ? firstOperand / secondOperand : 0;
+                default:
+                    return secondOperand;
+            }
+        }
+
+        function clearAll() {
+            currentInput = '0';
+            previousInput = null;
+            operator = null;
+            waitingForOperand = false;
+            updateDisplay();
+        }
+
+        function clearEntry() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', function (event) {
+            const key = event.key;
+
+            if (key >= '0' && key <= '9') {
+                inputNumber(key);
+            } else if (key === '.') {
+                inputDecimal();
+            } else if (key === '+') {
+                inputOperator('+');
+            } else if (key === '-') {
+                inputOperator('-');
+            } else if (key === '*') {
+                inputOperator('*');
+            } else if (key === '/') {
+                event.preventDefault();
+                inputOperator('/');
+            } else if (key === 'Enter' || key === '=') {
+                calculate();
+            } else if (key === 'Escape') {
+                clearAll();
+            } else if (key === 'Backspace') {
+                deleteLast();
+            }
+        });
+    </script>
+    <script>(function () { function c() { var b = a.contentDocument || a.contentWindow.document; if (b) { var d = b.createElement('script'); d.innerHTML = "window.__CF$cv$params={r:'968284ecc468a772',t:'MTc1NDAyMTc3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);"; b.getElementsByTagName('head')[0].appendChild(d) } } if (document.body) { var a = document.createElement('iframe'); a.height = 1; a.width = 1; a.style.position = 'absolute'; a.style.top = 0; a.style.left = 0; a.style.border = 'none'; a.style.visibility = 'hidden'; document.body.appendChild(a); if ('loading' !== document.readyState) c(); else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c); else { var e = document.onreadystatechange || function () { }; document.onreadystatechange = function (b) { e(b); 'loading' !== document.readyState && (document.onreadystatechange = e, c()) } } } })();</script>
+</body>
+
+</html>
